@@ -1,0 +1,6 @@
+{
+  "name": "Nexus Operations Suite",
+  "description": "Role-based billing, client management, milestone tracking, and workflow operations portal.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
