@@ -5,19 +5,19 @@ import {
   Building2,
   CheckSquare,
   FolderKanban,
+  Info,
   LayoutDashboard,
   LogOut,
   Menu,
   Moon,
   Receipt,
-  Shield,
   Sun,
   Users,
   X,
 } from 'lucide-react';
 import { apiFetch, setAuthToken } from './lib/api.ts';
-import type { NavTab, Role, SystemSettings, User } from './types.ts';
-import { Avatar, SkeletonTable } from './components/ui/Primitives.tsx';
+import type { NavTab, Role, User } from './types.ts';
+import { Avatar, Modal, SkeletonTable } from './components/ui/Primitives.tsx';
 import { AuthGate } from './components/AuthGate.tsx';
 
 const DashboardView = lazy(() =>
@@ -37,9 +37,6 @@ const InvoicesView = lazy(() =>
 );
 const ReportsView = lazy(() =>
   import('./components/ReportsView.tsx').then((m) => ({ default: m.ReportsView }))
-);
-const AdminView = lazy(() =>
-  import('./components/AdminView.tsx').then((m) => ({ default: m.AdminView }))
 );
 
 interface NavItem {
@@ -86,12 +83,6 @@ const NAV_ITEMS: NavItem[] = [
     icon: BarChart3,
     roles: ['admin', 'manager'],
   },
-  {
-    id: 'admin',
-    label: 'Admin Console',
-    icon: Shield,
-    roles: ['admin'],
-  },
 ];
 
 export default function App() {
@@ -102,6 +93,7 @@ export default function App() {
   const [selectedContextId, setSelectedContextId] = useState<number | null>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [darkMode, setDarkMode] = useState(false);
+  const [experienceModalOpen, setExperienceModalOpen] = useState(false);
   const [toast, setToast] = useState<{ message: string; tone: 'success' | 'error' } | null>(null);
 
   useEffect(() => {
@@ -139,11 +131,6 @@ export default function App() {
     setActiveTab(tab);
     setSelectedContextId(contextId ?? null);
     setMobileMenuOpen(false);
-  }
-
-  function handleSettingsUpdated(next: SystemSettings) {
-    setCompanyName(next.company_name);
-    setCurrency(next.currency);
   }
 
   if (!user) {
@@ -190,6 +177,17 @@ export default function App() {
               </button>
             );
           })}
+
+          <div className="pt-2 mt-2 border-t border-slate-200 dark:border-slate-800">
+            <button
+              type="button"
+              onClick={() => setExperienceModalOpen(true)}
+              className="w-full px-3 py-2.5 rounded-lg text-xs font-medium flex items-center gap-2.5 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-slate-100 transition-colors whitespace-nowrap"
+            >
+              <Info className="w-4 h-4 shrink-0" />
+              <span>Website Experience</span>
+            </button>
+          </div>
         </nav>
 
         <div className="p-4 border-t border-slate-200 dark:border-slate-800 space-y-3">
@@ -254,6 +252,20 @@ export default function App() {
                   </button>
                 );
               })}
+
+              <div className="pt-2 mt-2 border-t border-slate-200 dark:border-slate-800">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileMenuOpen(false);
+                    setExperienceModalOpen(true);
+                  }}
+                  className="w-full px-3 py-2.5 rounded-lg text-xs font-medium flex items-center gap-2.5 text-slate-600 dark:text-slate-400"
+                >
+                  <Info className="w-4 h-4 shrink-0" />
+                  <span>Website Experience</span>
+                </button>
+              </div>
             </nav>
             <div className="p-4 border-t border-slate-200 dark:border-slate-800">
               <button
@@ -291,6 +303,14 @@ export default function App() {
           </div>
 
           <div className="flex items-center gap-2.5 shrink-0">
+            <button
+              type="button"
+              onClick={() => setExperienceModalOpen(true)}
+              className="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-medium text-slate-700 dark:text-slate-200 inline-flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0"
+            >
+              <Info className="w-3.5 h-3.5 text-blue-600" />
+              <span>Website Info</span>
+            </button>
             <button
               type="button"
               onClick={() => setDarkMode((prev) => !prev)}
@@ -346,18 +366,37 @@ export default function App() {
                 {activeTab === 'reports' && (
                   <ReportsView currency={currency} onNotify={notify} />
                 )}
-                {activeTab === 'admin' && (
-                  <AdminView
-                    currency={currency}
-                    onSettingsUpdated={handleSettingsUpdated}
-                    onNotify={notify}
-                  />
-                )}
               </motion.div>
             </AnimatePresence>
           </Suspense>
         </main>
       </div>
+
+      {/* Website Experience Message Modal */}
+      <Modal
+        open={experienceModalOpen}
+        onClose={() => setExperienceModalOpen(false)}
+        title="Website for Experience"
+        subtitle="Interactive frontend operations & billing showcase"
+      >
+        <div className="space-y-4 text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+          <p className="text-sm font-medium text-slate-900 dark:text-slate-100">
+            This website is built for interactive experience and workflow demonstration.
+          </p>
+          <p>
+            You can explore client records, project milestones, task boards, invoice previews, PDF downloads, payment tracking, and financial reports across four role views (Admin, Manager, Team Member, and Client). All actions run directly in your browser and persist locally without a live backend server.
+          </p>
+          <div className="flex justify-end pt-2">
+            <button
+              type="button"
+              onClick={() => setExperienceModalOpen(false)}
+              className="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-medium"
+            >
+              Got it
+            </button>
+          </div>
+        </div>
+      </Modal>
 
       {/* Toast Notification */}
       {toast && (

@@ -6,11 +6,11 @@ A fast, 100% client-side **React 19 + TypeScript + Vite + Tailwind CSS** operati
 
 ## Key Features
 
-- **Instant Role Portals**: One-click entry into **Admin**, **Manager**, **Team Member**, and **Client** workspaces, plus email sign-in for custom accounts created in the Admin Console.
+- **Instant Role Portals**: One-click entry into **Admin**, **Manager**, **Team Member**, and **Client** workspaces, plus email sign-in.
 - **Clients & Projects**: Client directory with billing terms, project portfolio tracking, interactive milestone checklists, and 1-click **Milestone → Invoice** generation.
 - **Tasks & Execution**: List and 4-column Kanban board views with status transitions, priority tags, and logged-hour tracking.
 - **Billing & PDF Exports**: Itemized invoice builder, print-ready corporate preview modal, client-side PDF generation via `jsPDF`, and full/partial payment recording.
-- **Dynamic Reports & Admin Console**: Multi-filter financial & utilization reports with CSV export, user/role management, team capacity allocation, system settings, and audit trail.
+- **Dynamic Reports & Experience Info**: Multi-filter financial & utilization reports with CSV export, plus a Website Experience info button.
 - **Zero-Backend Persistence**: Relational state lives in `src/lib/store.ts` and persists automatically in browser `localStorage`.
 
 ---

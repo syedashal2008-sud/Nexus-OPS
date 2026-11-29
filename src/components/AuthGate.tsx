@@ -19,7 +19,7 @@ const ROLE_PORTALS: Array<{
     title: 'Admin Portal',
     person: 'Jordan Blake',
     email: 'admin@nexusops.io',
-    scope: 'Full platform, users, roles & system settings',
+    scope: 'Executive overview, clients, projects, billing & reports',
   },
   {
     role: 'manager',

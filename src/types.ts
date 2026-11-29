@@ -191,5 +191,4 @@ export type NavTab =
   | 'projects'
   | 'tasks'
   | 'invoices'
-  | 'reports'
-  | 'admin';
+  | 'reports';

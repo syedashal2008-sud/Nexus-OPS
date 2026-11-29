@@ -1,4 +1,4 @@
-import { loadDatabase, resetDatabase, saveDatabase, type NexusDatabase, type StoredUser } from './store.ts';
+import { loadDatabase, saveDatabase, type NexusDatabase, type StoredUser } from './store.ts';
 import type { Role, User } from '../types.ts';
 
 let activeUserId: number | null = null;
@@ -1178,107 +1178,11 @@ export async function apiFetch<T>(path: string, options: RequestInit = {}): Prom
     return db.teams[idx] as T;
   }
 
-  // ---- DIRECTORY & ADMIN ----
+  // ---- DIRECTORY ----
   if (pathname === '/api/users/directory' && method === 'GET') {
     const user = requireUser(db);
     assertRole(user, ['admin', 'manager', 'member']);
     return db.users.filter((u) => u.status === 'active').map(sanitizeUser) as T;
-  }
-
-  if (pathname === '/api/admin/users' && method === 'GET') {
-    const user = requireUser(db);
-    assertRole(user, ['admin']);
-    return db.users.map((u) => ({
-      ...sanitizeUser(u),
-      client_name: db.clients.find((c) => c.id === u.client_id)?.company_name ?? null,
-    })) as T;
-  }
-
-  if (pathname === '/api/admin/users' && method === 'POST') {
-    const user = requireUser(db);
-    assertRole(user, ['admin']);
-    const email = String(body.email || '').trim().toLowerCase();
-    if (db.users.some((u) => u.email.toLowerCase() === email)) {
-      throw new ApiError(409, 'A user with this email already exists.');
-    }
-    const created: StoredUser = {
-      id: db.nextIds.user++,
-      name: String(body.name || '').trim(),
-      email,
-      passcode: body.password ? String(body.password) : undefined,
-      role: body.role,
-      title: String(body.title || ''),
-      avatar_url: null,
-      client_id: body.role === 'client' ? Number(body.client_id) : null,
-      hourly_rate: Number(body.hourly_rate ?? 125),
-      status: body.status || 'active',
-      created_at: new Date().toISOString().slice(0, 10),
-    };
-    db.users.push(created);
-    appendAudit(db, user, 'USER_CREATED', 'user', created.id, `${email} (${created.role})`);
-    saveDatabase(db);
-    return sanitizeUser(created) as T;
-  }
-
-  const adminUserMatch = pathname.match(/^\/api\/admin\/users\/(\d+)$/);
-  if (adminUserMatch && method === 'PUT') {
-    const id = Number(adminUserMatch[1]);
-    const user = requireUser(db);
-    assertRole(user, ['admin']);
-    const idx = db.users.findIndex((u) => u.id === id);
-    if (idx === -1) throw new ApiError(404, 'User not found.');
-    const prev = db.users[idx];
-    const nextRole = body.role ?? prev.role;
-    const nextStatus = body.status ?? prev.status;
-
-    if (prev.role === 'admin' && (nextRole !== 'admin' || nextStatus === 'inactive')) {
-      const otherAdmins = db.users.filter(
-        (u) => u.id !== id && u.role === 'admin' && u.status === 'active'
-      );
-      if (otherAdmins.length === 0) {
-        throw new ApiError(400, 'At least one active administrator account must remain.');
-      }
-    }
-
-    db.users[idx] = {
-      ...prev,
-      name: body.name ?? prev.name,
-      email: (body.email ?? prev.email).toLowerCase(),
-      passcode: body.password ? String(body.password) : prev.passcode,
-      role: nextRole,
-      title: body.title ?? prev.title,
-      client_id: nextRole === 'client' ? Number(body.client_id ?? prev.client_id) : null,
-      hourly_rate: body.hourly_rate ?? prev.hourly_rate,
-      status: nextStatus,
-    };
-    appendAudit(db, user, 'USER_UPDATED', 'user', id, db.users[idx].email);
-    saveDatabase(db);
-    return sanitizeUser(db.users[idx]) as T;
-  }
-
-  if (pathname === '/api/admin/settings') {
-    const user = requireUser(db);
-    assertRole(user, ['admin']);
-    if (method === 'GET') return db.settings as T;
-    if (method === 'PUT') {
-      db.settings = { ...db.settings, ...body };
-      appendAudit(db, user, 'SETTINGS_UPDATED', 'system', null, 'System settings updated');
-      saveDatabase(db);
-      return db.settings as T;
-    }
-  }
-
-  if (pathname === '/api/admin/audit-logs' && method === 'GET') {
-    const user = requireUser(db);
-    assertRole(user, ['admin']);
-    return db.auditLogs as T;
-  }
-
-  if (pathname === '/api/admin/reset' && method === 'POST') {
-    const user = requireUser(db);
-    assertRole(user, ['admin']);
-    resetDatabase();
-    return { ok: true } as T;
   }
 
   throw new ApiError(404, `Unhandled route: ${method} ${pathname}`);
